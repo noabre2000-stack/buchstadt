@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Buchstadt – Stadtentwicklung neu gedacht</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8eee9;--pan:#fbfcfa;--ink:#1f2a2e;--mut:#5a6a6e;--ln:#c5d0c9;--land:#f1f3ee;--grn:#b9d0b0;--wat:#a8c9d9;--blk:#d9ddd6;--rd:#fff;--c1:#c9822b;--c2:#3f7fa8;--c3:#8a5a9e;--c4:#2e8b80;--btn:#2f5d4a;--btnt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b1a;--pan:#1e2827;--ink:#e6eeea;--mut:#9fb0ab;--ln:#34443f;--land:#243230;--grn:#35523a;--wat:#2b5063;--blk:#2f3c39;--rd:#46544f;--btn:#8cc3a6;--btnt:#10201a}}
+*{box-sizing:inherit}html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;margin:.2em 0;line-height:1.2}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--pan)}
+header h1{font-size:1.25rem;margin-right:auto}
+.steps{display:flex;gap:6px;font-size:.8rem;color:var(--mut)}.steps span{padding:2px 9px;border:1px solid var(--ln);border-radius:99px}.steps .on{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:var(--ink);padding:8px 14px}
+button.p{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:600}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,.site:focus-visible,.ed:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:1fr 370px;gap:14px;padding:14px;min-height:0;overflow:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.mapw{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:6px;align-self:start}
+svg{width:100%;height:auto;display:block}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px;align-self:start;display:flex;flex-direction:column;gap:10px}
+.note{font-size:.8rem;color:var(--mut);border-left:3px solid var(--c1);padding-left:8px}
+textarea{width:100%;min-height:90px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--ln);background:var(--land);color:var(--ink);resize:vertical}
+.ed{white-space:pre-line}.edit .ed{outline:1px dashed var(--c1);outline-offset:2px;background:color-mix(in srgb,var(--c1) 10%,transparent);cursor:text}
+.site{cursor:pointer;stroke-width:3;transition:fill .2s}.site:hover{filter:brightness(1.08)}
+.sel{stroke-width:6!important}
+.expl .site{stroke-dasharray:9 5;animation:d 1.4s linear infinite}@keyframes d{to{stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){.expl .site{animation:none}}
+.ov{position:fixed;inset:0;background:rgba(10,20,18,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+.card{background:var(--pan);border-radius:14px;padding:22px;max-width:760px;width:100%;box-shadow:0 14px 50px rgba(0,0,0,.35);max-height:92vh;overflow:auto}
+.big{max-width:1000px;border-top:8px solid var(--k)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.col{background:var(--land);border-radius:10px;padding:12px;border-top:4px solid var(--k)}.col h3{font-size:1rem}
+.fix{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:10;box-shadow:0 6px 22px rgba(0,0,0,.3)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.dual{grid-template-columns:1fr}}
+.dual>div{background:var(--land);border-radius:10px;padding:14px}
+.tag{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:6px}
+.chips button{margin:2px 4px 2px 0;border-left:6px solid var(--k)}
+.ok{color:var(--c4)}
+</style></head><body>
+<header><h1>Buchstadt</h1><div class="steps" id="steps"></div>
+<button id="bEdit">Texte bearbeiten</button><button id="bExp">Texte sichern</button><button id="bRe">Neu starten</button></header>
+<main id="main"></main><div id="ov"></div>
+<script>
+const IDS=['A','B','C','D'],COL={A:'var(--c1)',B:'var(--c2)',C:'var(--c3)',D:'var(--c4)'};
+const T0={
+intro:"Buchstadt ist eine fiktive deutsche Stadt. Sie wächst: Viele Menschen ziehen zu, und es werden viele Kinder geboren. Der Wohnraum reicht nicht mehr aus, die Nachfrage übersteigt das Angebot deutlich. Die Stadt will zusätzlichen Wohnraum schaffen und prüft vier mögliche Standorte.",
+task:"Wo würdest du in Buchstadt neuen Wohnraum schaffen? Wähle einen Standort und begründe deine Entscheidung.",
+model:"Vorläufige Modellinformation – Buchstadt ist fiktiv; die Texte sind Platzhalter und werden noch wissenschaftlich überprüft.",
+p2:"Du hast dir bei der zukünftigen Entwicklung Buchstadts sicher einige Gedanken gemacht und schon eine oder mehrere Perspektiven bedacht.\nStadtentwicklung kann auch im Kontext einer More-than-Human Geography (posthumanistischen Linse) betrachtet werden. Dabei wird die oft selbstverständliche Vorrangstellung des Menschen hinterfragt (vgl. …) und die Stadt als Raum wahrgenommen, der von Menschen, nichtmenschlichen Lebewesen und materiellen Strukturen wie Boden oder Wasser gleichermaßen geprägt wird.\nHast du schon intuitiv einen posthumanistischen Blick gehabt? Diese Fragen helfen dir zu prüfen, welche Perspektiven du schon berücksichtigt hast (kurz überlegen genügt, alles ist freiwillig):",
+q1:"Welche Menschen könnten von dieser Entscheidung profitieren oder benachteiligt werden?",
+q2:"Welche nichtmenschlichen Lebewesen könnten auf dieser Fläche bereits leben?",
+q3:"Welche Rolle könnten Boden, Wasser, Vegetation oder vorhandene bauliche Strukturen spielen?",
+ex:"Erkunde nun alle vier Standorte: Klicke die farbig umrandeten Flächen auf der Karte an. Die Infokarte zeigt dir drei Dimensionen – Menschen, nichtmenschliche Lebensformen, materielle Bedingungen – und wie sie miteinander verflochten sind.",
+q3t:"Würdest du bei deiner ursprünglichen Entscheidung bleiben oder dich jetzt anders entscheiden? Begründe deine Wahl.",
+p3:"Wähle einen Standort oder kombiniere zwei Flächen (z. B. je einen Teil), und schreibe deine Begründung.",
+r1:"Welche Kriterien waren für deine erste Entscheidung ausschlaggebend?",r2:"Haben sich die Kriterien bei deiner zweiten Entscheidung verändert?",r3:"Welche Informationen haben deine Entscheidung beeinflusst oder bestätigt?",r4:"Welche Interessen stehen weiterhin im Konflikt?",
+end:"Es gibt keine eindeutig richtige oder falsche Entscheidung. Entscheidend ist die kritische Auseinandersetzung mit den unterschiedlichen, teils konkurrierenden Perspektiven – menschlichen wie nichtmenschlichen."};
+const S0={A:["Innerstädtische Brachfläche","Nördlich bis östlich der Innenstadt, kurze Wege ins Zentrum.","Sehr gute Anbindung an Bus, Bahn und Radwege.","Seit Jahren ungenutzt, teils zugewachsen.","Hohes Potenzial für ein neues, gemischtes Quartier.",
+"Wohnen im Zentrum verkürzt Wege; zugleich nutzen Anwohnende der Nachbarschaft die Fläche vielleicht informell als Freiraum. Wer dort neu wohnt, wer verdrängt wird und wer Mitsprache hat, ist offen.",
+"Brachen werden oft von spontaner Vegetation, Insekten, Vögeln oder Kleinsäugern genutzt – Lebensräume, die in der geordneten Stadt selten sind. Zugleich ist die Fläche möglicherweise von anderen Grünräumen isoliert.",
+"Unbebaute Böden können Regenwasser aufnehmen und Hitze mindern. Ob der Boden belastet ist, bleibt zu prüfen. Bauen verändert Wasserhaushalt, Mikroklima und die Wege der Tiere zugleich."],
+B:["Großer versiegelter Parkplatz","Am östlichen Stadtrand, etwas außerhalb des Zentrums.","Straßenanbindung gut, ÖPNV nur mittel.","Parkplatz, Aufgabe der Nutzung wäre möglich.","Hohes Potenzial; große zusammenhängende Fläche.",
+"Wer heute dort parkt (Pendelnde, Beschäftigte, Kundschaft) müsste Alternativen finden. Neue Bewohnende wären weiter vom Zentrum entfernt und stärker aufs Auto angewiesen – oder die Mobilität wird neu organisiert.",
+"Auch Asphalt ist nicht leer: Randstreifen, Fugen und Baumreihen können Pflanzen, Insekten und Vögeln dienen. Entsiegelung könnte Lebensraum schaffen – oder durch Neubau gleich wieder nehmen.",
+"Versiegelter Boden nimmt kein Wasser auf und heizt sich auf. Entsiegelung verändert Abfluss und Mikroklima, die Wirkung hängt aber vom Unterboden und der späteren Bebauung ab."],
+C:["Älteres Wohnviertel","Westlich der Innenstadt, ruhig und durchgrünt.","Mittlere Anbindung, Busse und Radwege vorhanden.","Einzelfamilienhäuser, teils Mehrfamilienhäuser mit Gärten.","Mittleres Potenzial durch Sanierung, Aufstockung, Nachverdichtung.",
+"Bestehende Nachbarschaften, Gärten und soziale Netze würden berührt. Nachverdichtung kann Wohnraum schaffen, aber auch Mieten, Baustellenlärm und Konflikte um Privatgärten bedeuten.",
+"Gärten, Hecken und alte Bäume bilden ein Mosaik, das Vögeln, Insekten und Kleinsäugern dient. Aufstockung schont Fläche, Nachverdichtung im Garten nimmt solche Lebensräume.",
+"Vorhandene Gebäude binden bereits Material und Energie; Sanierung nutzt sie weiter. Gartenböden sind teilbefestigt, aber wasserdurchlässig – Dichte verändert Versickerung und Hitze."],
+D:["Bestehendes Bürogebäude-Viertel","Südlich der Innenstadt, nahe dem Fluss.","Sehr gute Anbindung an Bahn und Bus.","Büros, abends und am Wochenende wenig belebt.","Mittleres Potenzial durch Umnutzung und Umbau.",
+"Umnutzung könnte ein belebtes Quartier schaffen, doch Arbeitsplätze und Gewerbe würden sich verlagern. Wer dort künftig wohnen kann, hängt von Mieten und Wohnformen ab.",
+"Dachflächen, Fassaden und Restgrün können Vögeln und Insekten Raum bieten; die Nähe zum Fluss verbindet mit Uferlebensräumen. Viel Glas kann zugleich Gefahr für Vögel sein.",
+"Der Bestand bindet Material, Umbau ist aufwändig. Flussnähe heißt: Hochwasser, Kaltluftbahnen und Grundwasser sind mitzudenken. Dichte beeinflusst Hitze und Wasserlauf."]};
+let T,S,edit=false,Sv=false;
+function defT(){const t={...T0};IDS.forEach(i=>{const a=S0[i];t['n_'+i]=a[0];['lage','err','nutz','pot','d1','d2','d3'].forEach((k,j)=>t[k+'_'+i]=a[j+1])});return t}
+const KEY='buchstadt-texte-v1';
+function loadT(){T=defT();try{Object.assign(T,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}}
+function saveT(){try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}}
+function reset(){S={ph:0,c1:[],r1:'',rf:'',seen:{},open:null,q3:false,c2:[],r2:'',a:['','','','']}}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const e=(k,tag='span')=>`<${tag} class="ed" data-k="${k}">${esc(T[k])}</${tag}>`;
+const nm=i=>`${i} – ${esc(T['n_'+i])}`;
+function map(){
+ let h='';for(let i=0;i<14;i++)for(let j=0;j<4;j++){const x=95+j*42,y=262+i*10;if(i<14)h+=`<rect x="${x}" y="${y}" width="22" height="6" fill="var(--blk)" opacity=".0"/>`}
+ let hs='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)hs+=`<rect x="${92+c*33}" y="${262+r*28}" width="20" height="14" rx="2" fill="var(--rd)" opacity=".8"/>`;
+ let of='';for(let r=0;r<3;r++)for(let c=0;c<4;c++)of+=`<rect x="${350+c*30}" y="${382+r*22}" width="22" height="16" fill="var(--rd)" opacity=".8"/>`;
+ let pk='';for(let r=0;r<3;r++)for(let c=0;c<6;c++)pk+=`<rect x="${608+c*18}" y="${338+r*22}" width="12" height="16" rx="1" fill="var(--blk)"/>`;
+ const poly={A:'455,150 560,140 575,215 470,230',B:'590,330 710,320 725,400 605,415',C:'70,250 250,240 265,400 80,410',D:'330,370 470,365 480,445 340,455'};
+ const cen={A:[515,185],B:[655,368],C:[168,325],D:[405,410]};
+ const ss=IDS.map(i=>{const on=S.ph>=2&&S.ph<3,pick=(S.ph<3?S.c1:S.c2).includes(i)&&S.ph!=2,col=COL[i];return `<polygon id="s${i}" class="site${pick?' sel':''}" tabindex="0" role="button" aria-label="Standort ${i}: ${esc(T['n_'+i])}" data-s="${i}" points="${poly[i]}" fill="${pick?col:'transparent'}" fill-opacity="${pick?.28:1}" stroke="${col}"/><g pointer-events="none"><circle cx="${cen[i][0]}" cy="${cen[i][1]}" r="15" fill="${col}"/><text x="${cen[i][0]}" y="${cen[i][1]+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${i}</text></g>`}).join('');
+ return `<svg viewBox="0 0 800 520" role="img" aria-label="Schematischer Stadtplan von Buchstadt" class="${S.ph==2||S.ph==3?'expl':''}"><rect width="800" height="520" fill="var(--land)"/>
+ <path d="M0 492 C180 470 300 505 450 480 S700 450 800 478 V520 H0Z" fill="var(--wat)"/><text x="30" y="512" font-size="12" fill="var(--mut)">Fluss</text>
+ <path d="M290 0 H470 V105 H290Z" fill="var(--grn)"/><text x="330" y="55" font-size="13" fill="var(--mut)">Stadtpark</text>
+ <ellipse cx="710" cy="120" rx="70" ry="45" fill="var(--grn)"/><ellipse cx="120" cy="120" rx="80" ry="50" fill="var(--grn)"/><text x="95" y="124" font-size="11" fill="var(--mut)">Grünzug</text>
+ <g stroke="var(--rd)" stroke-width="9" fill="none"><path d="M0 220 H800"/><path d="M400 0 V470"/><path d="M0 440 H800"/><path d="M280 140 V440"/><path d="M570 140 V440"/><circle cx="400" cy="250" r="1" /></g>
+ <path d="M0 40 L400 250 L800 330" stroke="var(--mut)" stroke-width="3" stroke-dasharray="10 5" fill="none"/>
+ <circle cx="400" cy="250" r="62" fill="var(--blk)"/><g fill="var(--rd)"><rect x="365" y="225" width="22" height="18"/><rect x="395" y="222" width="30" height="22"/><rect x="368" y="255" width="26" height="22"/><rect x="402" y="256" width="20" height="18"/></g>
+ <text x="400" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Innenstadt</text>
+ ${hs}${of}${pk}${ss}
+ <g font-size="10" fill="var(--mut)"><text x="12" y="20">Schematische Modellkarte (fiktiv)</text><text x="12" y="34">gestrichelt: Bahnlinie</text></g></svg>`}
+function steps(){const L=['Ausgangslage','Neue Perspektiven','Erneute Entscheidung','Reflexion'],cur=S.ph<2?0:S.ph<3?1:S.ph<4?2:3;document.getElementById('steps').innerHTML=L.map((l,i)=>`<span class="${i==cur?'on':''}">${i+1} ${l}</span>`).join('')}
+function sideInfo(i){return `<div><h3><span class="tag" style="--k:${COL[i]}"></span>${nm(i)}</h3><div>Lage: ${e('lage_'+i)}</div><div>Erreichbarkeit: ${e('err_'+i)}</div><div>Bisherige Nutzung: ${e('nutz_'+i)}</div><div>Wohnraumpotenzial: ${e('pot_'+i)}</div></div>`}
+function render(){steps();document.body.classList.toggle('edit',edit);const m=document.getElementById('main'),ov=document.getElementById('ov');let side='',o='',f='';const ph=S.ph;
+ if(ph==0)o=`<div class="ov"><div class="card"><h2>Willkommen in Buchstadt</h2>${e('intro','p')}<p class="note">${e('model')}</p><button class="p" data-a="start">Zur Karte</button></div></div>`;
+ if(ph==1)side=`<h2>Erste Entscheidung</h2><p>${e('task')}</p>${S.c1.length?sideInfo(S.c1[0]):'<p class="note">Klicke auf einen Standort A–D der Karte.</p>'}<label>Deine Begründung<textarea id="r1" placeholder="Warum dieser Standort?">${esc(S.r1)}</textarea></label><button class="p" id="ok1" data-a="dec1" ${S.c1.length&&S.r1.trim()?'':'disabled'}>Entscheidung festhalten</button><p class="note">${e('model')}</p>`;
+ if(ph==2&&!S.exp){const i=S.c1[0];o=`<div class="ov"><div class="card big" style="--k:${COL[i]}"><h2>Deine Wahl: ${nm(i)}</h2>${e('p2','p')}<ul><li>${e('q1')}</li><li>${e('q2')}</li><li>${e('q3')}</li></ul><textarea id="rf" placeholder="Freiwillig: eigene Gedanken kurz notieren">${esc(S.rf)}</textarea><p><button class="p" data-a="disc">Weitere Informationen zu diesem Standort entdecken</button></p></div></div>`}
+ if(ph==2&&S.exp){side=`<h2>Standorte erkunden</h2><p>${e('ex')}</p><div class="chips">${IDS.map(i=>`<button style="--k:${COL[i]}" data-s="${i}">${S.seen[i]?'<span class="ok">✓</span> ':''}${nm(i)}</button>`).join('')}</div><p class="note">${e('model')}</p>`;
+  if(S.open){const i=S.open;o=`<div class="ov" data-a="closeCard"><div class="card big" id="fly" style="--k:${COL[i]}"><button style="float:right" data-a="closeCard">Schließen</button><h2>${nm(i)}</h2><p class="note">${e('model')}</p><div class="cols"><div class="col" style="--k:var(--c1)"><h3>Menschliche Perspektiven und soziale Auswirkungen</h3>${e('d1_'+i,'div')}</div><div class="col" style="--k:var(--c4)"><h3>Nichtmenschliche Lebensformen und ökologische Beziehungen</h3>${e('d2_'+i,'div')}</div><div class="col" style="--k:var(--c2)"><h3>Materielle Bedingungen und Wechselwirkungen</h3>${e('d3_'+i,'div')}</div></div></div></div>`}
+  f=`<button class="p fix" data-a="to3">Zur abschließenden Empfehlung für ein neues Wohnviertel</button>`}
+ if(ph==3){if(!S.q3)o=`<div class="ov"><div class="card"><h2>${e('q3t')}</h2><button class="p" data-a="q3ok">OK</button></div></div>`;
+  side=`<h2>Erneute Entscheidung</h2><p>${e('p3')}</p><p>Gewählt: ${S.c2.length?S.c2.map(nm).join(' + '):'noch nichts (bis zu zwei Flächen)'}</p><textarea id="r2" placeholder="Begründung deiner Wahl, ggf. Aufteilung der Flächen">${esc(S.r2)}</textarea>`;
+  f=`<button class="p fix" id="fin" data-a="fin" ${S.c2.length&&S.r2.trim()?'':'disabled'}>Finale Entscheidung beim Stadtrat einreichen</button>`}
+ if(ph==4){m.style.gridTemplateColumns='1fr';m.innerHTML=`<div class="panel"><h2>Reflexion: deine beiden Entscheidungen</h2><div class="dual"><div><h3>Erste Entscheidung</h3><p>${S.c1.map(nm).join(' + ')}</p><p style="white-space:pre-wrap">${esc(S.r1)}</p></div><div><h3>Finale Entscheidung</h3><p>${S.c2.map(nm).join(' + ')}</p><p style="white-space:pre-wrap">${esc(S.r2)}</p></div></div>${[1,2,3,4].map(n=>`<label><b>${e('r'+n)}</b><textarea data-ra="${n-1}">${esc(S.a[n-1])}</textarea></label>`).join('')}<p class="note" style="border-color:var(--c4)">${e('end')}</p><p><button data-a="re">Neu starten</button></p></div>`;ov.innerHTML='';return}
+ m.style.gridTemplateColumns='';m.innerHTML=`<div class="mapw">${map()}</div>${side?`<div class="panel">${side}</div>`:''}${f}`;ov.innerHTML=o;
+ if(ph==2&&S.open&&S.fly){S.fly=false;fly(S.open)}}
+function fly(i){const c=document.getElementById('fly'),s=document.getElementById('s'+i);if(!c||!s)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const a=s.getBoundingClientRect(),b=c.getBoundingClientRect();c.style.transition='none';c.style.transform=`translate(${a.x+a.width/2-(b.x+b.width/2)}px,${a.y+a.height/2-(b.y+b.height/2)}px) scale(${Math.max(.08,a.width/b.width)})`;c.style.opacity='0';c.offsetWidth;c.style.transition='transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s';c.style.transform='none';c.style.opacity='1'}
+function pick(i){const ph=S.ph;if(ph==1){S.c1=[i];render()}else if(ph==2&&S.exp){S.seen[i]=1;S.open=i;S.fly=true;render()}else if(ph==3&&S.q3){const k=S.c2.indexOf(i);if(k>=0)S.c2.splice(k,1);else{if(S.c2.length>=2)S.c2.shift();S.c2.push(i)}render()}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-s]');if(t){pick(t.dataset.s);return}const a=ev.target.closest('[data-a]');if(!a)return;if(a.classList.contains('ov')&&ev.target!==a)return;const x=a.dataset.a;
+ if(x=='start')S.ph=1;if(x=='dec1'){S.ph=2;S.exp=false}if(x=='disc'){S.exp=true;S.open=S.c1[0];S.seen[S.c1[0]]=1;S.fly=true}if(x=='closeCard')S.open=null;if(x=='to3'){S.ph=3;S.open=null}if(x=='q3ok')S.q3=true;if(x=='fin')S.ph=4;if(x=='re'){if(confirm('Alle Eingaben zurücksetzen?')){reset()}else return}
+ render()});
+document.addEventListener('keydown',ev=>{if((ev.key=='Enter'||ev.key==' ')&&ev.target.dataset&&ev.target.dataset.s&&ev.target.tagName!='BUTTON'){ev.preventDefault();pick(ev.target.dataset.s)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.k){T[t.dataset.k]=t.innerText.trim();saveT();return}
+ if(t.id=='r1'){S.r1=t.value;document.getElementById('ok1').disabled=!(S.c1.length&&S.r1.trim())}
+ if(t.id=='rf')S.rf=t.value;if(t.id=='r2'){S.r2=t.value;document.getElementById('fin').disabled=!(S.c2.length&&S.r2.trim())}
+ if(t.dataset.ra)S.a[+t.dataset.ra]=t.value});
+document.addEventListener('keydown',ev=>{if(edit&&ev.target.dataset&&ev.target.dataset.k&&ev.key==' ')ev.stopPropagation()},true);
+function setEdit(){document.querySelectorAll('.ed').forEach(n=>{n.contentEditable=edit;n.tabIndex=edit?0:-1})}
+new MutationObserver(()=>{if(edit)setEdit()}).observe(document.body,{childList:true,subtree:true});
+bEdit.onclick=()=>{edit=!edit;bEdit.textContent=edit?'Bearbeiten beenden':'Texte bearbeiten';bEdit.classList.toggle('p',edit);document.body.classList.toggle('edit',edit);setEdit()};
+bRe.onclick=()=>{if(confirm('Alle Eingaben zurücksetzen und neu starten?')){reset();render()}};
+bExp.onclick=()=>{document.getElementById('ov').innerHTML=`<div class="ov"><div class="card"><h2>Texte sichern / einspielen</h2><p class="note">Texte werden automatisch in diesem Browser gespeichert. Kopiere das JSON, um Texte zu sichern oder weiterzugeben; zum Einspielen einfügen und übernehmen.</p><textarea id="js" style="min-height:220px">${esc(JSON.stringify(T,null,1))}</textarea><p><button class="p" id="ap">Übernehmen</button> <button id="rs">Auf Ausgangstexte zurücksetzen</button> <button id="cl">Schließen</button></p></div></div>`;
+ ap.onclick=()=>{try{Object.assign(T,JSON.parse(js.value));saveT();render()}catch(x){alert('Kein gültiges JSON.')}};rs.onclick=()=>{if(confirm('Alle Textänderungen verwerfen?')){try{localStorage.removeItem(KEY)}catch(x){}T=defT();render()}};cl.onclick=()=>render()};
+loadT();reset();render();
+</script></body></html>
